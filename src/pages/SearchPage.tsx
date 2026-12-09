@@ -17,6 +17,11 @@ import {
 	storeUserLocation,
 } from "../utils/storedUserLocation";
 import { normalizeLabSummaries } from "../utils/normalizeLabSummaries";
+import {
+	SEARCH_CENTRE_STORAGE_KEY,
+	SEARCH_RADIUS_STORAGE_KEY,
+	SEARCH_RESULTS_STORAGE_KEY,
+} from "../utils/searchStorage";
 
 function setCentreAndRadius(
 	labs: LabSummary[],
@@ -35,12 +40,12 @@ function setCentreAndRadius(
 export default function SearchPage() {
 	const { searchLabs } = useApi();
 	const [labs, setLabs] = useState<LabSummary[]>(() => {
-		const saved = sessionStorage.getItem("searchResults");
+		const saved = sessionStorage.getItem(SEARCH_RESULTS_STORAGE_KEY);
 		return saved ? normalizeLabSummaries(JSON.parse(saved)) : [];
 	});
 	const [hasSearched, setHasSearched] = useState(() => labs.length > 0);
 	const [radius, setRadius] = useState<number>(() => {
-		const saved = sessionStorage.getItem("searchRadius");
+		const saved = sessionStorage.getItem(SEARCH_RADIUS_STORAGE_KEY);
 		return saved ? JSON.parse(saved) : DEFAULT_RADIUS;
 	});
 	const [loading, setLoading] = useState(false);
@@ -63,7 +68,7 @@ export default function SearchPage() {
 	const [mapInteractionCentre, setMapInteractionCentre] =
 		useState<LatLng | null>(null);
 	const [centre, setCentre] = useState<LatLng | null>(() => {
-		const saved = sessionStorage.getItem("searchCentre");
+		const saved = sessionStorage.getItem(SEARCH_CENTRE_STORAGE_KEY);
 		return saved
 			? JSON.parse(saved)
 			: searchCentre
@@ -72,9 +77,18 @@ export default function SearchPage() {
 	});
 
 	useEffect(() => {
-		sessionStorage.setItem("searchResults", JSON.stringify(labs));
-		sessionStorage.setItem("searchCentre", JSON.stringify(centre));
-		sessionStorage.setItem("searchRadius", JSON.stringify(radius));
+		sessionStorage.setItem(
+			SEARCH_RESULTS_STORAGE_KEY,
+			JSON.stringify(labs),
+		);
+		sessionStorage.setItem(
+			SEARCH_CENTRE_STORAGE_KEY,
+			JSON.stringify(centre),
+		);
+		sessionStorage.setItem(
+			SEARCH_RADIUS_STORAGE_KEY,
+			JSON.stringify(radius),
+		);
 	}, [labs, centre, radius]);
 
 	useEffect(() => {
@@ -103,12 +117,18 @@ export default function SearchPage() {
 	}, [userLocationTrackingEnabled]);
 
 	async function handleSearch(params: SearchParams) {
-		setLoading(true);
-		setError(null);
-		setSearchCentre({
+		const nextSearchCentre = {
 			latitude: params.latitude,
 			longitude: params.longitude,
-		});
+		};
+		setLoading(true);
+		setError(null);
+		setSearchCentre(nextSearchCentre);
+		setCentre(nextSearchCentre);
+		sessionStorage.setItem(
+			SEARCH_CENTRE_STORAGE_KEY,
+			JSON.stringify(nextSearchCentre),
+		);
 		try {
 			const results = await searchLabs(params);
 			setLabs(results);

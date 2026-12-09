@@ -64,6 +64,7 @@ function distanceWithDirection(distance: string): RegExp {
 describe("SearchPage", () => {
 	beforeEach(() => {
 		sessionStorage.clear();
+		localStorage.clear();
 		vi.clearAllMocks();
 		vi.mocked(useApi).mockReturnValue({
 			getLab: vi.fn(),
@@ -194,6 +195,29 @@ describe("SearchPage", () => {
 		await waitFor(() =>
 			expect(screen.getByText("Search failed")).toBeInTheDocument(),
 		);
+	});
+
+	it("persists the requested map centre when a search fails", async () => {
+		sessionStorage.setItem(
+			"searchCentre",
+			JSON.stringify({
+				latitude: DEFAULT_LATITUDE,
+				longitude: DEFAULT_LONGITUDE,
+			}),
+		);
+		mockSearchLabs.mockRejectedValue(new Error("Session expired"));
+		renderPage();
+
+		fireEvent.change(screen.getByLabelText("Location"), {
+			target: { value: "10, 20" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+		await screen.findByText("Session expired");
+		expect(JSON.parse(sessionStorage.getItem("searchCentre")!)).toEqual({
+			latitude: 10,
+			longitude: 20,
+		});
 	});
 
 	it("disables the search button while a search is in flight", async () => {

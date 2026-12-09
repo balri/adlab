@@ -36,29 +36,34 @@ function RecentreOnChange({
 
 	const previousCentre = useRef<LatLng | null>(null);
 	const previousRadius = useRef<number | null>(null);
+	const previousLabs = useRef(labs);
 	const previousSearchCentre = useRef(searchCentre);
 	const previousCentreMapRequest = useRef(centreMapRequest);
 	const userInteractionPending = useRef(false);
 
 	useEffect(() => {
+		const previousCentreValue = previousCentre.current;
+		const initialCentre = previousCentreValue === null;
 		const searchChanged =
-			previousCentre.current === null ||
-			previousCentre.current.latitude !== centre.latitude ||
-			previousCentre.current.longitude !== centre.longitude ||
+			previousCentreValue === null ||
+			previousCentreValue.latitude !== centre.latitude ||
+			previousCentreValue.longitude !== centre.longitude ||
 			previousRadius.current !== radius;
+		const labsChanged = previousLabs.current !== labs;
 
 		const bounds = getBounds(labs);
-		if (bounds) {
+		if (bounds && (!searchChanged || initialCentre || labsChanged)) {
 			map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
 		} else if (searchChanged) {
 			map.flyTo(
 				[centre.latitude, centre.longitude],
 				radiusToZoom(radius, centre.latitude, mapWidth),
 			);
-
-			previousCentre.current = centre;
-			previousRadius.current = radius;
 		}
+
+		previousCentre.current = centre;
+		previousRadius.current = radius;
+		previousLabs.current = labs;
 	}, [centre, labs, radius, map]);
 
 	// Keep the form aligned with the settled map centre after any pan or zoom.

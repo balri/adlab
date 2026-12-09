@@ -157,4 +157,38 @@ describe("SearchMap", () => {
 			expect.any(Number),
 		);
 	});
+
+	it("keeps a newly searched centre while previous results remain visible", () => {
+		const previousCentre = { latitude: 10.5, longitude: 10.5 };
+		const nextCentre = { latitude: 12, longitude: 12 };
+		const labs = [
+			lab("lab-1", { latitude: 10, longitude: 10 }),
+			lab("lab-2", { latitude: 11, longitude: 11 }),
+		];
+		const { rerender } = renderMap({
+			centre: previousCentre,
+			searchCentre: previousCentre,
+			labs,
+		});
+
+		vi.clearAllMocks();
+		rerender(
+			<MemoryRouter>
+				<SearchMap
+					centre={nextCentre}
+					radius={5000}
+					labs={labs}
+					searchCentre={nextCentre}
+					distanceCentre={nextCentre}
+					onUserMapMove={vi.fn()}
+				/>
+			</MemoryRouter>,
+		);
+
+		expect(mockMap.fitBounds).not.toHaveBeenCalled();
+		expect(mockMap.flyTo).toHaveBeenCalledWith(
+			[nextCentre.latitude, nextCentre.longitude],
+			expect.any(Number),
+		);
+	});
 });

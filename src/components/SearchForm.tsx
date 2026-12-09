@@ -186,12 +186,14 @@ export default function SearchForm({
 	}
 
 	function applyLocationCentre(centre: LatLng, location?: string) {
-		setForm((current) => ({
-			...current,
-			location: location ?? current.location,
+		const updatedForm = {
+			...form,
+			location: location ?? form.location,
 			latitude: String(centre.latitude),
 			longitude: String(centre.longitude),
-		}));
+		};
+		setForm(updatedForm);
+		localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(updatedForm));
 		onSearchCentreChange(centre);
 	}
 

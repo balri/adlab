@@ -1,13 +1,14 @@
 import type { LabDetail, LabSummary } from "../types";
 import { createLabStatusMeta } from "./createLabStatusMeta";
 import { normalizeLabSummaries } from "./normalizeLabSummaries";
+import { SEARCH_RESULTS_STORAGE_KEY } from "./searchStorage";
 
 function isLabDetail(lab: LabSummary): lab is LabDetail {
 	return "stageSummaries" in lab;
 }
 
 export function updateStoredSearchResult(lab: LabSummary) {
-	const storedResults = sessionStorage.getItem("searchResults");
+	const storedResults = sessionStorage.getItem(SEARCH_RESULTS_STORAGE_KEY);
 	if (!storedResults) return;
 
 	try {
@@ -37,7 +38,10 @@ export function updateStoredSearchResult(lab: LabSummary) {
 					}
 				: result,
 		);
-		sessionStorage.setItem("searchResults", JSON.stringify(updatedResults));
+		sessionStorage.setItem(
+			SEARCH_RESULTS_STORAGE_KEY,
+			JSON.stringify(updatedResults),
+		);
 	} catch {
 		return;
 	}

@@ -432,4 +432,38 @@ describe("SearchForm", () => {
 			"https://nominatim.openstreetmap.org/search?q=London&format=jsonv2&limit=1",
 		);
 	});
+
+	it("persists resolved coordinates before starting the search", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn().mockResolvedValue({
+				ok: true,
+				json: async () => [{ lat: "51.5", lon: "-0.12" }],
+			}),
+		);
+		const onSearch = vi.fn();
+
+		render(
+			<SearchForm
+				onSearch={onSearch}
+				loading={false}
+				searchCentre={null}
+				onSearchCentreChange={() => {}}
+			/>,
+		);
+
+		fireEvent.change(screen.getByLabelText("Location"), {
+			target: { value: "London" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+		await waitFor(() => {
+			expect(onSearch).toHaveBeenCalled();
+		});
+		expect(JSON.parse(localStorage.getItem("searchForm")!)).toMatchObject({
+			location: "London",
+			latitude: "51.5",
+			longitude: "-0.12",
+		});
+	});
 });
