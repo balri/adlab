@@ -242,6 +242,35 @@ describe("digit questions", () => {
 	});
 });
 
+describe("sign identification questions", () => {
+	it("finds an SI number", () => {
+		const stage = makeStage({
+			question: "What is the SI number shown on the sign?",
+			answerCodeHashesBase16v2: [hashAnswer("SI1234", testGuid)],
+		});
+
+		expect(calculateAnswer(testGuid, stage)).toBe("si1234");
+	});
+
+	it("finds a sign identifier", () => {
+		const stage = makeStage({
+			question: "What sign identifier is displayed?",
+			answerCodeHashesBase16v2: [hashAnswer("si0042", testGuid)],
+		});
+
+		expect(calculateAnswer(testGuid, stage)).toBe("si0042");
+	});
+
+	it("finds a sign identification", () => {
+		const stage = makeStage({
+			question: "Enter the sign identification.",
+			answerCodeHashesBase16v2: [hashAnswer("SI9999", testGuid)],
+		});
+
+		expect(calculateAnswer(testGuid, stage)).toBe("si9999");
+	});
+});
+
 describe("month questions", () => {
 	it("finds a numeric month", () => {
 		const stage = makeStage({

@@ -13,6 +13,7 @@ const POSSIBLE_NUMBER_QUESTIONS = [
 	"numeral",
 	"digit",
 	"how far",
+	"what code",
 ];
 
 const POSSIBLE_COLOURS = [
@@ -83,6 +84,12 @@ const tens = [
 
 const QUESTION_TYPES = [
 	{
+		matches: (question: string) =>
+			/\bsi\s+(?:number|identification|identifier)\b/.test(question) ||
+			/\bsign\s+(?:identification|identifier)\b/.test(question),
+		candidates: () => signIdentifiers(),
+	},
+	{
 		matches: (question: string) => /\b\d+\s*-?\s*digit\b/.test(question),
 		candidates: (question: string) => {
 			const match = question.match(/\b(\d+)\s*-?\s*digit\b/);
@@ -106,7 +113,8 @@ const QUESTION_TYPES = [
 		candidates: () => numbers(),
 	},
 	{
-		matches: (question: string) => question.includes("colour"),
+		matches: (question: string) =>
+			question.includes("colour") || question.includes("color"),
 		candidates: () => POSSIBLE_COLOURS,
 	},
 	{
@@ -177,7 +185,7 @@ const findMatchingPhrases = (
 };
 
 const numbers = function* () {
-	for (let i = 0; i <= 3000; i++) {
+	for (let i = 0; i <= 99999; i++) {
 		yield String(i);
 
 		if (i <= 100) {
@@ -198,6 +206,13 @@ const digitRange = (digits: number): Iterable<string> => {
 			yield String(i);
 		}
 	})();
+};
+
+const signIdentifiers = function* () {
+	for (let i = 1; i <= 9999; i++) {
+		yield `si${String(i).padStart(4, "0")}`;
+		yield `${String(i).padStart(4, "0")}`;
+	}
 };
 
 export const calculateAnswer = (
