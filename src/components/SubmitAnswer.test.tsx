@@ -197,7 +197,7 @@ describe("SubmitAnswer", () => {
 						completedStagesCount: 0,
 						incompleteStagesCount: 0,
 						incompleteStagesWithAnswerCount: 0,
-						hasAllAnswers: true,
+						hasAllAnswers: false,
 						allStagesMultiChoice: false,
 					},
 				},

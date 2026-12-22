@@ -29,7 +29,8 @@ export function createLabStatusMeta(lab: LabStatusMetaInput): LabStatusMeta {
 		).length,
 		hasAllAnswers:
 			lab.stagesTotalCount > 0 &&
-			(lab.numAnswers ?? 0) >= lab.stagesTotalCount,
+			lab.stageSummaries.length === lab.stagesTotalCount &&
+			lab.stageSummaries.every((stage) => stage.correctAnswer),
 		allStagesMultiChoice:
 			lab.stageSummaries.length > 0 &&
 			lab.stageSummaries.every(

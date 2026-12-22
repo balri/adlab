@@ -703,10 +703,8 @@ describe("LabDetailPage", () => {
 		});
 		renderPage();
 
-		await waitFor(() =>
-			expect(
-				JSON.parse(sessionStorage.getItem("searchResults")!),
-			).toEqual([
+		const expectedSearchResults = JSON.parse(
+			JSON.stringify([
 				{
 					...lab,
 					meta: {
@@ -715,11 +713,17 @@ describe("LabDetailPage", () => {
 						completedStagesCount: 0,
 						incompleteStagesCount: 1,
 						incompleteStagesWithAnswerCount: 0,
-						hasAllAnswers: true,
+						hasAllAnswers: false,
 						allStagesMultiChoice: false,
 					},
 				},
 			]),
+		);
+
+		await waitFor(() =>
+			expect(
+				JSON.parse(sessionStorage.getItem("searchResults")!),
+			).toEqual(expectedSearchResults),
 		);
 	});
 
