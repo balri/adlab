@@ -17,6 +17,7 @@ vi.mock("../../../api/_lib/groundspeak.js", () => ({
 	submitAnswer: vi.fn(),
 }));
 vi.mock("../../../api/_lib/database.js", () => ({
+	deleteStoredAnswer: vi.fn(),
 	getNumAnswers: vi.fn(),
 	getStoredAnswers: vi.fn(),
 	upsertAnswer: vi.fn(),

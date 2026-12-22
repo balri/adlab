@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getAdventure, getAdventuresPlatform } from "../_lib/groundspeak.js";
 import {
+	deleteStoredAnswer,
 	getNumAnswers,
 	getStoredAnswers,
 	upsertAnswer,
@@ -43,6 +44,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 		const stageSummaries = await Promise.all(
 			lab.stageSummaries.map(async (stage: LabStage) => {
 				let calculatedAnswer = answerMap.get(stage.id);
+				let hasStaleStoredAnswer = false;
 
 				if (userGuid) {
 					// Answer may have changed since storage
@@ -53,6 +55,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 							calculatedAnswer,
 						);
 						if (!isAnswerCorrect) {
+							hasStaleStoredAnswer = true;
 							calculatedAnswer = undefined;
 						}
 					}
@@ -66,6 +69,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 								stage.id,
 								calculatedAnswer,
 							);
+						} else if (hasStaleStoredAnswer) {
+							await deleteStoredAnswer(guid, stage.id);
 						}
 					}
 				}

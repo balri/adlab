@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { calculateAnswer, checkAnswer } from "../../../api/_lib/answer.js";
 import {
+	deleteStoredAnswer,
 	getNumAnswers,
 	getStoredAnswers,
 	upsertAnswer,
@@ -14,6 +15,7 @@ vi.mock("../../../api/_lib/answer.js", () => ({
 	checkAnswer: vi.fn(),
 }));
 vi.mock("../../../api/_lib/database.js", () => ({
+	deleteStoredAnswer: vi.fn(),
 	getNumAnswers: vi.fn(),
 	getStoredAnswers: vi.fn(),
 	upsertAnswer: vi.fn(),
@@ -25,6 +27,7 @@ vi.mock("../../../api/_lib/groundspeak.js", () => ({
 
 const mockCalculateAnswer = vi.mocked(calculateAnswer);
 const mockCheckAnswer = vi.mocked(checkAnswer);
+const mockDeleteStoredAnswer = vi.mocked(deleteStoredAnswer);
 const mockGetNumAnswers = vi.mocked(getNumAnswers);
 const mockGetStoredAnswers = vi.mocked(getStoredAnswers);
 const mockUpsertAnswer = vi.mocked(upsertAnswer);
@@ -112,6 +115,30 @@ describe("GET /api/labs/[guid] answer caching", () => {
 			expect.objectContaining({
 				stageSummaries: [
 					expect.objectContaining({ correctAnswer: "fresh" }),
+				],
+			}),
+		);
+	});
+
+	it("deletes a stale answer when it cannot be recalculated", async () => {
+		mockGetAdventure.mockResolvedValue(makeLab() as never);
+		mockGetStoredAnswers.mockResolvedValue([
+			{ stage_guid: "stage-1", calculated_answer: "stale" },
+		] as never);
+		mockGetNumAnswers.mockResolvedValue([{ count: "0" }] as never);
+		mockCheckAnswer.mockReturnValue(false);
+		mockCalculateAnswer.mockReturnValue(null);
+		const res = makeResponse();
+
+		await handler(makeRequest("user-1"), res);
+
+		expect(mockDeleteStoredAnswer).toHaveBeenCalledWith("lab-1", "stage-1");
+		expect(mockGetNumAnswers).toHaveBeenCalled();
+		expect(res.json).toHaveBeenCalledWith(
+			expect.objectContaining({
+				meta: expect.objectContaining({ numAnswers: 0 }),
+				stageSummaries: [
+					expect.objectContaining({ correctAnswer: null }),
 				],
 			}),
 		);

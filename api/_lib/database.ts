@@ -22,6 +22,14 @@ export const getNumAnswers = async (guid: string) => {
 	`;
 };
 
+export const deleteStoredAnswer = async (guid: string, stageId: string) => {
+	return await sql`
+		DELETE FROM stage_answers
+		WHERE lab_guid = ${guid}
+		AND stage_guid = ${stageId}
+	`;
+};
+
 export const upsertAnswer = async (
 	guid: string,
 	stageId: string,
